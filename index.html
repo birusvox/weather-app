@@ -8,19 +8,29 @@
 </head>
 <body>
     <main class="page">
+        <header class="hero">
+            <p class="eyebrow">Погода рядом</p>
+            <h1>Погода по координатам</h1>
+            <p class="intro">Введите широту и долготу, чтобы узнать текущую погоду и увидеть точку на карте.</p>
+        </header>
         <form class="form" id="form">
-            <label class="field">
-                <span>Широта</span>
-                <input name="lat" inputmode="decimal" autocomplete="off">
-            </label>
-            <label class="field">
-                <span>Долгота</span>
-                <input name="lon" inputmode="decimal" autocomplete="off">
-            </label>
-            <p class="error" id="error"></p>
+            <div class="fields">
+                <label class="field">
+                    <span>Широта</span>
+                    <input name="lat" inputmode="decimal" autocomplete="off" placeholder="Например, 56.84" aria-describedby="coords-hint" required>
+                </label>
+                <label class="field">
+                    <span>Долгота</span>
+                    <input name="lon" inputmode="decimal" autocomplete="off" placeholder="Например, 60.61" aria-describedby="coords-hint" required>
+                </label>
+            </div>
+            <p class="hint" id="coords-hint">Широта: от −90 до 90, долгота: от −180 до 180.</p>
+            <p class="error" id="error" role="alert" hidden></p>
             <button type="submit">Показать погоду</button>
         </form>
-        <section class="list" id="list"></section>
+        <section class="list" id="list" aria-live="polite">
+            <p class="empty" id="empty">Добавьте первую точку — её погодная карточка появится здесь.</p>
+        </section>
     </main>
     <script type="module" src="js/main.js"></script>
 </body>

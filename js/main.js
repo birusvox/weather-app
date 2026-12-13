@@ -24,6 +24,7 @@ list.addEventListener("click", (event) => {
 
     if (card) {
         card.remove();
+        updateEmptyState();
     }
 });
 
@@ -32,6 +33,11 @@ async function addCard(latText, lonText) {
 
     if (coords.error) {
         showError(coords.error);
+        return;
+    }
+
+    if (hasCard(coords)) {
+        showError("Такая точка уже добавлена");
         return;
     }
 
@@ -45,6 +51,7 @@ async function addCard(latText, lonText) {
     item.id = nextId;
     nextId += 1;
     list.insertAdjacentHTML("afterbegin", cardHtml(item));
+    updateEmptyState();
 }
 
 async function askWeather(coords) {
@@ -53,13 +60,33 @@ async function askWeather(coords) {
     try {
         return await loadWeather(coords.lat, coords.lon);
     } catch (err) {
-        showError(err.message);
+        showError(errorMessage(err));
         return null;
     } finally {
         button.disabled = false;
     }
 }
 
+function hasCard(coords) {
+    return [...list.querySelectorAll("[data-lat]")].some((card) => {
+        return Number(card.dataset.lat) === coords.lat && Number(card.dataset.lon) === coords.lon;
+    });
+}
+
+function updateEmptyState() {
+    const empty = document.querySelector("#empty");
+    empty.hidden = list.querySelectorAll("[data-id]").length > 0;
+}
+
+function errorMessage(error) {
+    if (error instanceof TypeError) {
+        return "Не удалось получить данные о погоде. Проверьте подключение к интернету.";
+    }
+
+    return error instanceof Error ? error.message : "Неизвестная ошибка сервиса погоды";
+}
+
 function showError(text) {
     errorBox.textContent = text;
+    errorBox.hidden = !text;
 }

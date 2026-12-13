@@ -1,21 +1,27 @@
+const CLEAR_CODE = 0;
+const CLOUDY_LAST_CODE = 3;
+const FOG_CODES = new Set([45, 48]);
+const SNOW_CODES = new Set([71, 73, 75, 77, 85, 86]);
+const STORM_FIRST_CODE = 95;
+
 export function weatherType(code, day) {
-    if (code === 0) {
+    if (code === CLEAR_CODE) {
         return day ? "sun" : "moon";
     }
 
-    if (code <= 3) {
+    if (code <= CLOUDY_LAST_CODE) {
         return "cloud";
     }
 
-    if (code === 45 || code === 48) {
+    if (FOG_CODES.has(code)) {
         return "fog";
     }
 
-    if ((code >= 71 && code <= 77) || code === 85 || code === 86) {
+    if (SNOW_CODES.has(code)) {
         return "snow";
     }
 
-    if (code >= 95) {
+    if (code >= STORM_FIRST_CODE) {
         return "storm";
     }
 
@@ -33,7 +39,7 @@ export function weatherName(code) {
         storm: "гроза"
     };
 
-    return names[weatherType(code, true)];
+    return names[weatherType(code, true)] ?? "неизвестно";
 }
 
 export function icon(type) {

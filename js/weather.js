@@ -16,17 +16,31 @@ export async function loadWeather(lat, lon) {
 }
 
 function readCurrent(data, lat, lon) {
-    const now = data.current;
+    const now = data?.current;
+    const time = typeof now?.time === "string" ? now.time.split("T")[1] : null;
+
+    if (!isCurrentWeather(now) || !time || typeof data?.timezone !== "string") {
+        throw new Error("Сервис вернул неполные данные о погоде");
+    }
 
     return {
         lat,
         lon,
         temp: Math.round(now.temperature_2m),
-        wind: now.wind_speed_10m,
+        wind: Math.round(now.wind_speed_10m * 10) / 10,
         humidity: now.relative_humidity_2m,
         code: now.weather_code,
         day: now.is_day === 1,
-        time: now.time.split("T")[1].slice(0, 5),
+        time: time.slice(0, 5),
         zone: data.timezone
     };
+}
+
+function isCurrentWeather(current) {
+    return current &&
+        typeof current.temperature_2m === "number" &&
+        typeof current.relative_humidity_2m === "number" &&
+        typeof current.weather_code === "number" &&
+        typeof current.wind_speed_10m === "number" &&
+        typeof current.is_day === "number";
 }
